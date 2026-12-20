@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace https://example.com with your real production domain before deploying. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://example.com/catalog</loc><priority>0.9</priority></url>
+  <url><loc>https://example.com/c/perfume</loc><priority>0.9</priority></url>
+  <url><loc>https://example.com/c/makeup</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/c/skincare</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/c/gifts</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/brands</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/offers</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/quiz</loc><priority>0.8</priority></url>
+  <url><loc>https://example.com/shade-helper</loc><priority>0.7</priority></url>
+  <url><loc>https://example.com/pages/authenticity</loc><priority>0.5</priority></url>
+  <url><loc>https://example.com/pages/shipping</loc><priority>0.5</priority></url>
+  <url><loc>https://example.com/pages/returns</loc><priority>0.5</priority></url>
+</urlset>
