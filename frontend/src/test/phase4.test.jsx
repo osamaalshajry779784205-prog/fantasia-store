@@ -11,7 +11,7 @@ describe('Phase 4 — Admin Panel, Audit Log & Accessibility Checks', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('ar');
     useAuthStore.setState({
-      user: { id: 'u-admin', name: 'مدير المتجر', email: 'admin@demo.test', role: 'admin' },
+      user: { id: 'u-admin', name: 'اسامه السامعي', email: 'admin@demo.test', role: 'admin' },
     });
   });
 

@@ -82,7 +82,7 @@ describe('Phase 3 — Cart, Coupons, Wishlist, COD Checkout, Orders & Demo Auth'
 
     await user.click(screen.getByTestId('checkout-next-delivery'));
     await user.click(await screen.findByTestId('checkout-next-payment'));
-    expect(await screen.findByText(/الدفع عند الاستلام/)).toBeInTheDocument();
+    expect(await screen.findByText(/Cash on Delivery/)).toBeInTheDocument();
     await user.click(screen.getByTestId('checkout-next-review'));
     await user.click(await screen.findByTestId('checkout-confirm'));
 

@@ -8,10 +8,12 @@ import { products, banners } from './data/products';
 import { reviews, coupons } from './data/extras';
 import { matchesQuery } from '../../lib/text';
 
-const DEFAULT_LATENCY = Number(import.meta.env.VITE_DEMO_LATENCY_MS ?? 250);
+const DEFAULT_LATENCY = Number(import.meta.env.VITE_DEMO_LATENCY_MS ?? 0);
 
 function delay(ms = DEFAULT_LATENCY) {
-  if (ms <= 0 || import.meta.env.MODE === 'test') return Promise.resolve();
+  if (!import.meta.env.VITE_DEMO_LATENCY_MS || ms <= 0 || import.meta.env.MODE === 'test') {
+    return Promise.resolve();
+  }
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
@@ -25,6 +27,18 @@ function isInStock(product) {
 
 export const demoAdapter = {
   mode: 'demo',
+
+  async getSettings() {
+    await delay(50);
+    return {
+      settings: {
+        store_name: { ar: 'فنتازيا ستور', en: 'Fantasia Store' },
+        theme_primary: '#4a1942',
+        theme_sale: '#d97706',
+        default_currency: 'YER',
+      },
+    };
+  },
 
   async getHomeData() {
     await delay();
@@ -204,5 +218,49 @@ export const demoAdapter = {
         ? Math.floor((subtotalMinor * found.value) / 100)
         : Math.min(found.valueMinor, subtotalMinor);
     return { valid: true, coupon: found, discountMinor };
+  },
+
+  async getAssistantConfig() {
+    return {
+      assistant: {
+        enabled: true,
+        mode: 'smart_search',
+      },
+    };
+  },
+
+  async chatAssistant({ message = '', lang = 'ar' }) {
+    await delay(120);
+    const q = String(message).trim();
+    const isEn = lang === 'en';
+    const matched = products.filter((p) => {
+      const hay = `${p.name.ar} ${p.name.en} ${p.category} ${p.description?.ar ?? ''} ${p.description?.en ?? ''}`;
+      return matchesQuery(hay, q);
+    });
+    const list = (matched.length > 0 ? matched : products).slice(0, 3);
+    const cards = list.map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      image: p.images?.[0]?.src ?? '',
+      sku: p.variants?.[0]?.sku ?? p.id,
+      priceMinor: p.variants?.[0]?.priceMinor ?? 0,
+      stock: p.variants?.[0]?.stock ?? 0,
+    }));
+    const text =
+      matched.length > 0
+        ? isEn
+          ? `Found ${cards.length} matching products from our catalog:`
+          : `إليك ${cards.length} منتجات مطابقة لبحثك من المتجر:`
+        : isEn
+          ? 'No exact match found. Here are popular products you may like:'
+          : 'لم نجد تطابقاً حرفياً، إليك أبرز المنتجات المتوفرة حالياً:';
+
+    return {
+      mode: 'smart_search',
+      text,
+      products: cards,
+      suggestQuiz: /عطر|عطور|perfume|woody|خشب/i.test(q),
+    };
   },
 };

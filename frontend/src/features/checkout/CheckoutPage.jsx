@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { apiClient } from '../../api/client';
+import { apiClient, isApiMode } from '../../api/client';
 import { getLanguage } from '../../config/store';
 import { formatMoney } from '../../lib/money';
 import { usePreferencesStore } from '../../store/preferencesStore';
@@ -36,6 +36,7 @@ function makeAddressSchema(t) {
 export default function CheckoutPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const currency = usePreferencesStore((s) => s.currency);
   const items = useCartStore((s) => s.items);
   const giftWrap = useCartStore((s) => s.giftWrap);
@@ -49,6 +50,7 @@ export default function CheckoutPage() {
 
   const [step, setStep] = useState(0);
   const [deliveryMethod, setDeliveryMethod] = useState('standard');
+  const [submitError, setSubmitError] = useState('');
   const idempotencyKeyRef = useRef(null);
 
   const lang = i18n.language === 'en' ? 'en' : 'ar';
@@ -120,11 +122,39 @@ export default function CheckoutPage() {
     t('checkout.stepReview'),
   ];
 
-  function handleConfirmOrder() {
+  async function handleConfirmOrder() {
+    setSubmitError('');
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current = makeIdempotencyKey();
     }
     const addr = getValues();
+
+    if (isApiMode) {
+      try {
+        const res = await apiClient.createOrder({
+          idempotency_key: idempotencyKeyRef.current,
+          delivery_method: deliveryMethod,
+          payment_method: 'cod',
+          coupon_code: couponCode || null,
+          gift_wrap: giftWrap,
+          gift_message: giftMessage || null,
+          address: addr,
+          items: detailed.map(({ item, variant }) => ({
+            sku: variant.sku,
+            quantity: item.quantity,
+          })),
+        });
+        clearCart();
+        queryClient.invalidateQueries({ queryKey: ['account-orders'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+        navigate(`/order/${res.order.id}/confirmation`);
+      } catch (err) {
+        setSubmitError(err.message);
+      }
+      return;
+    }
+
     const order = createOrder({
       idempotencyKey: idempotencyKeyRef.current,
       userId: user?.id ?? 'guest',
@@ -310,6 +340,12 @@ export default function CheckoutPage() {
               <span>{t('cart.total')}</span>
               <span>{formatMoney(totalMinor, { currency, locale })}</span>
             </div>
+
+            {submitError && (
+              <p role="alert" style={{ color: 'var(--color-danger)', fontSize: 'var(--text-sm)' }}>
+                {submitError}
+              </p>
+            )}
 
             <div className={styles.navRow}>
               <Button variant="secondary" onClick={() => setStep(2)}>

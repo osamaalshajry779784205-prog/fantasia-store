@@ -122,6 +122,12 @@
   border-radius: var(--radius-md);
   padding: var(--space-4);
   align-self: start;
+  position: sticky;
+  inset-block-start: 155px;
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .sidebarHeader {
@@ -293,4 +299,66 @@
   margin-block-end: var(--space-3);
   padding-block-end: var(--space-3);
   border-block-end: 1px solid var(--color-border);
+}
+
+
+/* Persistent Category Icons Strip in Catalog / All page */
+.catStrip {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-block: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-3);
+  scrollbar-width: thin;
+}
+
+.catCircleItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 78px;
+  text-decoration: none;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.catCircleItem:hover {
+  color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.catCircle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(74, 25, 66, 0.06);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.catCircleItem:hover .catCircle {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.catCircleActive {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.catCircleActive .catCircle {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(74, 25, 66, 0.32);
 }

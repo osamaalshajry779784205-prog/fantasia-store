@@ -7,8 +7,8 @@ import { persist } from 'zustand/middleware';
  * Never store real passwords or secrets here.
  */
 const DEMO_ACCOUNTS = [
-  { id: 'u-customer', name: 'نورة العتيبي', email: 'noura@demo.test', role: 'customer', phone: '0501234567' },
-  { id: 'u-admin', name: 'مدير المتجر (تجريبي)', email: 'admin@demo.test', role: 'admin', phone: '0500000001' },
+  { id: 'u-customer', name: 'بشار ', email: 'noura@demo.test', role: 'customer', phone: '0501234567' },
+  { id: 'u-admin', name: 'اسامه السامعي', email: 'admin@demo.test', role: 'admin', phone: '0500000001' },
 ];
 
 export const useAuthStore = create(

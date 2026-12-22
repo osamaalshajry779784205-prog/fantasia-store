@@ -1,5 +1,7 @@
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
+import { isApiMode } from '../api/client';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { StateBox } from '../components/ui/StateBox';
@@ -8,8 +10,8 @@ const PAGES = {
   shipping: {
     title: { ar: 'الشحن والتوصيل', en: 'Shipping & Delivery' },
     body: {
-      ar: 'يتم توصيل الطلبات خلال 2–5 أيام عمل داخل المملكة و5–8 أيام لدول الخليج. الدفع عند الاستلام متاح في النسخة الأولى (سياسة تجريبية لمشروع جامعي).',
-      en: 'Orders ship within 2–5 business days domestically and 5–8 days regionally. Cash on delivery is supported in v1 (demo university project policy).',
+      ar: 'يتم توصيل الطلبات خلال 2–5 أيام عمل. الدفع عند الاستلام متاح لجميع الطلبات.',
+      en: 'Orders ship within 2–5 business days. Cash on delivery is available for all orders.',
     },
   },
   returns: {
@@ -44,9 +46,17 @@ const PAGES = {
 
 export default function InfoPage() {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'ar';
   const entry = PAGES[slug];
+  const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft;
+  const backLabel = lang === 'ar' ? 'العودة' : 'Back';
+
+  function handleBack() {
+    if (window.history.length > 1) navigate(-1);
+    else navigate('/');
+  }
 
   if (!entry) {
     return (
@@ -63,11 +73,34 @@ export default function InfoPage() {
 
   return (
     <div className="container" style={{ paddingBlock: 'var(--space-8)', maxWidth: 760 }}>
-      <Badge tone="warning">{t('common.demoBadge')}</Badge>
-      <h1 style={{ marginBlockStart: 'var(--space-3)' }}>{entry.title[lang]}</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBlockEnd: 'var(--space-4)' }}>
+        <button
+          type="button"
+          onClick={handleBack}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '7px 14px',
+            borderRadius: 999,
+            border: 'none',
+            background: 'var(--color-primary)',
+            color: '#ffffff',
+            fontSize: 13,
+            fontWeight: 700,
+            cursor: 'pointer',
+            boxShadow: '0 3px 10px rgba(74, 25, 66, 0.25)',
+          }}
+        >
+          <BackIcon size={16} aria-hidden="true" />
+          <span>{backLabel}</span>
+        </button>
+        {!isApiMode && <Badge tone="warning">{t('common.demoBadge')}</Badge>}
+      </div>
+      <h1 style={{ marginBlockStart: 0 }}>{entry.title[lang]}</h1>
       <p style={{ fontSize: 'var(--text-base)', lineHeight: 1.8 }}>{entry.body[lang]}</p>
-      <Link to="/catalog">
-        <Button variant="secondary">{t('nav.catalog')}</Button>
+      <Link to="/">
+        <Button variant="secondary">{t('nav.all')}</Button>
       </Link>
     </div>
   );

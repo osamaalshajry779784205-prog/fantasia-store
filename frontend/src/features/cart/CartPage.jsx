@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ShieldCheck, Banknote, RotateCcw } from 'lucide-react';
 import { apiClient } from '../../api/client';
 import { getLanguage } from '../../config/store';
 import { formatMoney } from '../../lib/money';
@@ -261,6 +262,21 @@ export default function CartPage() {
               </Button>
             </Link>
           </div>
+
+          <ul className={styles.trustList}>
+            <li className={styles.trustItem}>
+              <ShieldCheck size={15} color="var(--color-success)" aria-hidden="true" />
+              <span>{t('home.trustAuthentic')} — {t('home.trustAuthenticSub')}</span>
+            </li>
+            <li className={styles.trustItem}>
+              <Banknote size={15} color="var(--color-primary)" aria-hidden="true" />
+              <span>{t('home.trustCod')} — {t('home.trustCodSub')}</span>
+            </li>
+            <li className={styles.trustItem}>
+              <RotateCcw size={15} color="var(--color-primary)" aria-hidden="true" />
+              <span>{t('home.trustReturns')} — {t('home.trustReturnsSub')}</span>
+            </li>
+          </ul>
         </aside>
       </div>
     </div>

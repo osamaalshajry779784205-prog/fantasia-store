@@ -4,11 +4,12 @@
     "tagline": "Perfumes, Cosmetics & Skincare"
   },
   "demo": {
-    "banner": "DEMO MODE: All products, prices and stock are fictional data for a university project and are not real."
+    "banner": "Fantasia Store — Interactive Preview (DEMO)."
   },
   "nav": {
     "skipToContent": "Skip to main content",
     "home": "Home",
+    "all": "All",
     "catalog": "Shop",
     "perfume": "Perfumes",
     "makeup": "Makeup",
@@ -31,7 +32,7 @@
     "mainNavigation": "Main navigation",
     "mobileNavigation": "Bottom navigation",
     "allCategories": "All categories",
-    "orders": "Orders",
+    "orders": "Track Order",
     "topBarMsg": "Fast delivery · 100% authentic · 14-day easy returns"
   },
   "search": {
@@ -50,7 +51,7 @@
   },
   "footer": {
     "aboutTitle": "About Fantasia Store",
-    "aboutText": "Online store for perfumes, cosmetics, skincare and gift sets. University project in Human-Computer Interaction and E-Commerce.",
+    "aboutText": "Online store for authentic perfumes, cosmetics, skincare and luxury gift sets.",
     "shopTitle": "Shop",
     "helpTitle": "Help & Policies",
     "shipping": "Shipping & Delivery",
@@ -59,7 +60,7 @@
     "faq": "FAQ",
     "contact": "Contact Us",
     "trackOrder": "Track Your Order",
-    "rights": "© {{year}} Fantasia Store — University demo project."
+    "rights": "© 2027 Eng. Osama Al-Samaie — All rights reserved."
   },
   "common": {
     "loading": "Loading...",
@@ -388,6 +389,56 @@
     "auditActor": "Actor",
     "auditAction": "Action",
     "auditTarget": "Target",
-    "auditDetail": "Details"
+    "auditDetail": "Details",
+    "tabBulk": "Bulk CSV",
+    "tabSettings": "Store Settings",
+    "tabCustomers": "Customers",
+    "printInvoice": "Print Invoice",
+    "searchProducts": "Search by name or SKU...",
+    "duplicate": "Duplicate",
+    "csvPlaceholder": "name_ar,name_en,sku,price_minor,stock,status\nMusk Perfume,Musk,MSK-01,45000,10,published",
+    "previewImport": "Preview Validation",
+    "commitImport": "Commit Import",
+    "exportCsv": "Export CSV",
+    "storeNameAr": "Store Name (Arabic)",
+    "storeNameEn": "Store Name (English)",
+    "primaryColor": "Brand Primary Color",
+    "saleColor": "Sale Badge Color",
+    "contactEmail": "Contact Email",
+    "contactPhone": "Contact Phone",
+    "settingsSaved": "Store settings saved.",
+    "assistantHeading": "AI Shopping Assistant Settings (AI_API_KEY stays in backend .env only)",
+    "assistantEnabled": "Enable shopping assistant",
+    "assistantName": "Assistant Name",
+    "assistantWelcomeAr": "Welcome Message (AR)",
+    "assistantTone": "Tone",
+    "toneFriendly": "Friendly & concise",
+    "toneFormal": "Formal & professional",
+    "assistantDailyLimit": "Daily message limit per visitor",
+    "assistantExtra": "Extra store instructions / FAQ",
+    "assistantUsage": "Total usage count"
+  },
+  "assistant": {
+    "fabText": "Shopping Assistant",
+    "openLabel": "Open shopping assistant",
+    "closeLabel": "Close shopping assistant",
+    "title": "Shopping Assistant",
+    "badgeAi": "AI Assistant",
+    "badgeSmartSearch": "Smart Search (Rule-based)",
+    "welcome": "Welcome! Ask me about perfumes, makeup shades, skincare routines, or tracking your order.",
+    "chipGifts": "Gift ideas",
+    "chipWoody": "Woody perfumes under my budget",
+    "chipOily": "Foundation for oily skin",
+    "chipTrack": "Track my order",
+    "placeholder": "Ask a question...",
+    "send": "Send",
+    "typing": "Finding the best match...",
+    "newChat": "New chat",
+    "viewProduct": "View",
+    "tryQuiz": "Try the Find Your Scent quiz",
+    "contactHuman": "Contact a human",
+    "privacyNote": "Chat stays in this browser session; conversations are not stored on the server.",
+    "errorGeneric": "Could not get a reply right now.",
+    "retry": "Retry"
   }
 }

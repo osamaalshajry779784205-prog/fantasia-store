@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { SlidersHorizontal, LayoutGrid, List, X } from 'lucide-react';
+import { SlidersHorizontal, LayoutGrid, List, X, Sparkles, Palette, Droplets, Gift, Scissors, Flower2, Tag, Zap, Compass } from 'lucide-react';
 import { apiClient } from '../../api/client';
 import { ProductCard } from '../../components/common/ProductCard';
 import { FiltersSidebar } from '../../components/common/FiltersSidebar';
+import { Pagination } from '../../components/common/Pagination';
 import { Button } from '../../components/ui/Button';
 import { PageSkeleton } from '../../components/ui/Skeleton';
 import { StateBox } from '../../components/ui/StateBox';
@@ -16,6 +17,15 @@ const FILTER_KEYS = [
   'notes', 'skin', 'concern', 'vegan', 'size', 'minPrice', 'maxPrice',
   'rating', 'inStock',
 ];
+
+const CAT_ICONS = {
+  perfume: Sparkles,
+  makeup: Palette,
+  skincare: Droplets,
+  hair: Scissors,
+  body: Flower2,
+  gifts: Gift,
+};
 
 export default function CatalogPage({ presetTag = null, presetCategory = null }) {
   const { t, i18n } = useTranslation();
@@ -57,7 +67,7 @@ export default function CatalogPage({ presetTag = null, presetCategory = null })
     sort: searchParams.get('sort') ?? '',
     page: Number(searchParams.get('page') ?? 1),
     tag: presetTag ?? searchParams.get('tag') ?? '',
-    perPage: 20,
+    perPage: 12,
   };
 
   const { data: taxonomy } = useQuery({
@@ -79,6 +89,9 @@ export default function CatalogPage({ presetTag = null, presetCategory = null })
     }
     if (key !== 'page') next.delete('page');
     setSearchParams(next);
+    if (key === 'page' && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   function clearAll() {
@@ -113,6 +126,59 @@ export default function CatalogPage({ presetTag = null, presetCategory = null })
         <Link to="/">{t('nav.home')}</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{pageTitle}</span>
+      </nav>
+
+      {/* Persistent Category Icons Strip with Blue Active Highlight */}
+      <nav className={styles.catStrip} aria-label={t('home.categoriesHeading')}>
+        <Link
+          to="/"
+          className={`${styles.catCircleItem} ${!filters.category && !presetTag ? styles.catCircleActive : ''}`}
+          aria-current={!filters.category && !presetTag ? 'page' : undefined}
+        >
+          <span className={styles.catCircle}>
+            <LayoutGrid size={22} aria-hidden="true" />
+          </span>
+          <span>{t('nav.all')}</span>
+        </Link>
+        {(taxonomy?.categories ?? []).map((cat) => {
+          const Icon = CAT_ICONS[cat.slug] ?? CAT_ICONS[cat.icon] ?? Sparkles;
+          const isSelected = filters.category === cat.slug;
+          return (
+            <Link
+              key={cat.id}
+              to={`/c/${cat.slug}`}
+              className={`${styles.catCircleItem} ${isSelected ? styles.catCircleActive : ''}`}
+              aria-current={isSelected ? 'page' : undefined}
+            >
+              <span className={styles.catCircle}>
+                <Icon size={22} aria-hidden="true" />
+              </span>
+              <span>{cat.name[lang]}</span>
+            </Link>
+          );
+        })}
+        <Link to="/brands" className={styles.catCircleItem}>
+          <span className={styles.catCircle}>
+            <Tag size={22} aria-hidden="true" />
+          </span>
+          <span>{t('nav.brands')}</span>
+        </Link>
+        <Link
+          to="/offers"
+          className={`${styles.catCircleItem} ${presetTag === 'offer' ? styles.catCircleActive : ''}`}
+          aria-current={presetTag === 'offer' ? 'page' : undefined}
+        >
+          <span className={styles.catCircle}>
+            <Zap size={22} aria-hidden="true" />
+          </span>
+          <span>{t('nav.offers')}</span>
+        </Link>
+        <Link to="/quiz" className={styles.catCircleItem}>
+          <span className={styles.catCircle}>
+            <Compass size={22} aria-hidden="true" />
+          </span>
+          <span>{t('nav.quiz')}</span>
+        </Link>
       </nav>
 
       <div className={styles.topBar}>
@@ -226,29 +292,11 @@ export default function CatalogPage({ presetTag = null, presetCategory = null })
                 ))}
               </div>
 
-              {data.meta.lastPage > 1 && (
-                <nav className={styles.pagination} aria-label="Pagination">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={data.meta.page <= 1}
-                    onClick={() => updateParam('page', data.meta.page - 1)}
-                  >
-                    {t('common.prev')}
-                  </Button>
-                  <span>
-                    {t('catalog.pageOf', { page: data.meta.page, lastPage: data.meta.lastPage })}
-                  </span>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={data.meta.page >= data.meta.lastPage}
-                    onClick={() => updateParam('page', data.meta.page + 1)}
-                  >
-                    {t('common.next')}
-                  </Button>
-                </nav>
-              )}
+              <Pagination
+                page={data.meta.page}
+                lastPage={data.meta.lastPage}
+                onPageChange={(nextPage) => updateParam('page', nextPage)}
+              />
             </>
           )}
         </div>

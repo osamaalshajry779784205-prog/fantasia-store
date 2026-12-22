@@ -5,17 +5,11 @@
   gap: var(--space-6);
 }
 
-/* Hero + 2 promo tiles */
+/* Hero banner on top + 4 spotlight cards always underneath at all zoom levels */
 .heroGrid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-4);
-}
-
-@media (min-width: 1024px) {
-  .heroGrid {
-    grid-template-columns: 1fr 310px;
-  }
 }
 
 .carousel {
@@ -61,6 +55,54 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.heroBody {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.heroVisual {
+  display: flex;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.96);
+  padding: var(--space-2);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform var(--transition-base);
+}
+
+.heroVisual:hover {
+  transform: translateY(-3px) scale(1.02);
+}
+
+.heroVisualImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .heroVisual {
+    width: 185px;
+    height: 185px;
+    padding: var(--space-3);
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroVisual {
+    width: 220px;
+    height: 220px;
+  }
 }
 
 .ctaLight {
@@ -388,4 +430,192 @@
   color: #ffffff;
   font-weight: 700;
   cursor: pointer;
+}
+
+
+.catCircleActive {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.catCircleActive .catCircle {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(74, 25, 66, 0.32);
+}
+
+
+/* 4-Icon Full-Bleed Auto-Rotating Spotlight (always below hero banner) */
+.promoGrid4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .promoGrid4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.promoCard4 {
+  position: relative;
+  min-height: 150px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #0f172a;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.promoCard4Active {
+  border-color: var(--promo-accent, var(--color-accent));
+  box-shadow: 0 10px 24px rgba(74, 25, 66, 0.28);
+  transform: translateY(-2px);
+}
+
+.promoBgLink {
+  position: absolute;
+  inset: 0;
+  display: block;
+  z-index: 1;
+}
+
+.promoBgImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.promoCard4:hover .promoBgImg {
+  transform: scale(1.06);
+}
+
+.promoOverlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  min-height: 150px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.45) 0%,
+    rgba(15, 23, 42, 0.12) 45%,
+    rgba(15, 23, 42, 0.82) 100%
+  );
+  pointer-events: none;
+}
+
+.promoBadgeBtn {
+  pointer-events: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: none;
+  background: var(--promo-accent, var(--color-accent));
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.promoCardTitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.promoBottomInfo {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.promoProdTitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.promoDots {
+  display: flex;
+  gap: 4px;
+}
+
+.promoDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.promoDotOn {
+  width: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+
+.promoArrow {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.promoArrowPrev {
+  inset-inline-start: 8px;
+}
+
+.promoArrowNext {
+  inset-inline-end: 8px;
+}
+
+.promoCard4:hover .promoArrow,
+.promoCard4:focus-within .promoArrow,
+.promoCard4Active .promoArrow {
+  opacity: 1;
+}
+
+.promoArrow:hover {
+  background: var(--promo-accent, var(--color-accent));
+  color: #ffffff;
+}
+
+
+@media (hover: none) {
+  .promoArrow {
+    opacity: 1;
+  }
 }

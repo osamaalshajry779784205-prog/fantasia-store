@@ -3,26 +3,29 @@ import { Link, NavLink } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
-  Menu, X, Globe, Coins, User, Heart, Package, ShoppingCart,
-  LayoutGrid, Sparkles, Tag, Gift, Droplets, Palette, ShieldCheck, ChevronDown,
+  Menu, X, Globe, Coins, User, Heart, Package, ShoppingCart, Search, MessageCircle,
+  LayoutGrid, Sparkles, Tag, Gift, Droplets, Palette, ShieldCheck, ChevronDown, Scissors, Compass,
 } from 'lucide-react';
 import { CURRENCIES } from '../../config/store';
 import { apiClient } from '../../api/client';
+import { products as catalogProducts } from '../../api/demo/data/products';
 import { usePreferencesStore } from '../../store/preferencesStore';
 import { useCartStore } from '../../store/cartStore';
 import { useAuthStore } from '../../store/authStore';
+import { useAssistantStore } from '../../store/assistantStore';
 import { SearchBox } from '../common/SearchBox';
 import styles from './Header.module.css';
 
 const CAT_LINKS = [
+  { to: '/', key: 'nav.all', Icon: LayoutGrid, end: true },
   { to: '/c/perfume', key: 'nav.perfume', Icon: Sparkles },
   { to: '/c/makeup', key: 'nav.makeup', Icon: Palette },
   { to: '/c/skincare', key: 'nav.skincare', Icon: Droplets },
-  { to: '/c/hair', key: 'nav.hairBody', Icon: Droplets },
+  { to: '/c/hair', key: 'nav.hairBody', Icon: Scissors },
   { to: '/c/gifts', key: 'nav.gifts', Icon: Gift },
-  { to: '/brands', key: 'nav.brands', Icon: LayoutGrid },
+  { to: '/brands', key: 'nav.brands', Icon: Tag },
   { to: '/offers', key: 'nav.offers', Icon: Tag, kind: 'deal' },
-  { to: '/quiz', key: 'nav.quiz', Icon: Sparkles, kind: 'quiz' },
+  { to: '/quiz', key: 'nav.quiz', Icon: Compass, kind: 'quiz' },
 ];
 
 export function Header() {
@@ -35,6 +38,7 @@ export function Header() {
   const cartCount = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
   const wishlistCount = useCartStore((s) => s.wishlist.length);
   const user = useAuthStore((s) => s.user);
+  const toggleAssistant = useAssistantStore((s) => s.toggle);
 
   const isAr = i18n.language === 'ar';
   const lang = isAr ? 'ar' : 'en';
@@ -118,9 +122,13 @@ export function Header() {
           <Menu size={20} aria-hidden="true" />
         </button>
 
-        <Link to="/" className={styles.logo}>
-          <span className={styles.logoMark} aria-hidden="true">F</span>
-          <span>{t('brand.name')}</span>
+        <Link to="/" className={styles.logo} aria-label={t('brand.name')}>
+          <img
+            src="/images/logo.png"
+            alt={t('brand.name')}
+            className={styles.logoImg}
+            height={44}
+          />
         </Link>
 
         <div className={styles.searchWrap}>
@@ -129,17 +137,17 @@ export function Header() {
 
         <div className={styles.actions}>
           <Link
-            to={user ? '/account' : '/login'}
-            className={`${styles.actionItem} ${styles.desktopOnly}`}
-            aria-label={t('nav.account')}
+            to="/search"
+            className={styles.actionItem}
+            aria-label={t('nav.search')}
           >
-            <User size={20} aria-hidden="true" />
-            <span className={styles.actionLabel}>{user ? user.name.split(' ')[0] : t('nav.account')}</span>
+            <Search size={20} aria-hidden="true" />
+            <span className={styles.actionLabel}>{t('nav.search')}</span>
           </Link>
 
           <Link
             to="/track"
-            className={`${styles.actionItem} ${styles.desktopOnly}`}
+            className={styles.actionItem}
             aria-label={t('nav.orders')}
           >
             <Package size={20} aria-hidden="true" />
@@ -156,12 +164,33 @@ export function Header() {
             {wishlistCount > 0 && <span className={styles.badge}>{wishlistCount}</span>}
           </Link>
 
+          <button
+            type="button"
+            className={`${styles.actionItem} ${styles.desktopOnly}`}
+            onClick={toggleAssistant}
+            aria-label={t('assistant.openLabel')}
+            data-testid="assistant-fab"
+            style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
+          >
+            <MessageCircle size={20} aria-hidden="true" />
+            <span className={styles.actionLabel}>{t('assistant.fabText')}</span>
+          </button>
+
           <Link to="/cart" className={styles.actionItem} aria-label={t('nav.cart')}>
             <ShoppingCart size={20} aria-hidden="true" />
             <span className={styles.actionLabel}>{t('nav.cart')}</span>
             <span className={styles.badge} data-testid="cart-count">
               {cartCount}
             </span>
+          </Link>
+
+          <Link
+            to={user ? '/account' : '/login'}
+            className={`${styles.actionItem} ${styles.desktopOnly}`}
+            aria-label={t('nav.account')}
+          >
+            <User size={20} aria-hidden="true" />
+            <span className={styles.actionLabel}>{user ? user.name.split(' ')[0] : t('nav.account')}</span>
           </Link>
         </div>
       </div>
@@ -191,6 +220,7 @@ export function Header() {
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
+                    end={item.end}
                     className={({ isActive }) =>
                       [
                         styles.catLink,
@@ -214,31 +244,46 @@ export function Header() {
         {megaOpen && (
           <div className={styles.megaMenu} role="region" aria-label={t('nav.allCategories')}>
             <div className={`container ${styles.megaGrid}`}>
-              {(taxonomy?.categories ?? []).map((cat) => (
-                <div key={cat.id}>
-                  <Link
-                    to={`/c/${cat.slug}`}
-                    className={styles.megaColTitle}
-                    onClick={() => setMegaOpen(false)}
-                  >
-                    {cat.name[lang]}
-                  </Link>
-                  {cat.subcategories?.length > 0 && (
-                    <ul className={styles.megaSubList}>
-                      {cat.subcategories.map((sub) => (
-                        <li key={sub.id}>
-                          <Link
-                            to={`/c/${cat.slug}`}
-                            onClick={() => setMegaOpen(false)}
-                          >
-                            {sub.name[lang]}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
+              {(taxonomy?.categories ?? []).map((cat) => {
+                const sample = catalogProducts.find((p) => p.category === cat.slug);
+                return (
+                  <div key={cat.id} className={styles.megaCol}>
+                    {sample?.images?.[0]?.src && (
+                      <img
+                        src={sample.images[0].src}
+                        alt=""
+                        width={52}
+                        height={52}
+                        loading="lazy"
+                        className={styles.megaThumb}
+                      />
+                    )}
+                    <div>
+                      <Link
+                        to={`/c/${cat.slug}`}
+                        className={styles.megaColTitle}
+                        onClick={() => setMegaOpen(false)}
+                      >
+                        {cat.name[lang]}
+                      </Link>
+                      {cat.subcategories?.length > 0 && (
+                        <ul className={styles.megaSubList}>
+                          {cat.subcategories.map((sub) => (
+                            <li key={sub.id}>
+                              <Link
+                                to={`/c/${cat.slug}`}
+                                onClick={() => setMegaOpen(false)}
+                              >
+                                {sub.name[lang]}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

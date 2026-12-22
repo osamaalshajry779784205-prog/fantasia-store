@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
 import { useToastStore } from '../../store/toastStore';
+import { apiClient, isApiMode } from '../../api/client';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -16,6 +17,8 @@ export default function RegisterPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const demoRegister = useAuthStore((s) => s.demoRegister);
+  const demoLogin = useAuthStore((s) => s.demoLogin);
+  const cartItems = useCartStore((s) => s.items);
   const mergeOnLogin = useCartStore((s) => s.mergeOnLogin);
   const pushToast = useToastStore((s) => s.push);
   const [formError, setFormError] = useState('');
@@ -33,8 +36,23 @@ export default function RegisterPage() {
     formState: { errors },
   } = useForm({ resolver: zodResolver(schema) });
 
-  function onSubmit(values) {
+  async function onSubmit(values) {
     setFormError('');
+    if (isApiMode) {
+      try {
+        const res = await apiClient.register(values);
+        demoLogin(res.user);
+        if (cartItems.length > 0) {
+          await apiClient.mergeCart(cartItems.map((i) => ({ sku: i.sku, quantity: i.quantity })));
+        }
+        pushToast({ type: 'success', message: t('auth.mergedCartToast') });
+        navigate('/account', { replace: true });
+      } catch (err) {
+        setFormError(err.status === 422 ? t('auth.emailExists') : err.message);
+      }
+      return;
+    }
+
     const res = demoRegister(values);
     if (res.error) {
       setFormError(t('auth.emailExists'));
@@ -48,11 +66,13 @@ export default function RegisterPage() {
   return (
     <div className={`container ${styles.authWrap}`}>
       <div className={styles.card}>
-        <Badge tone="warning">{t('common.demoBadge')}</Badge>
+        {!isApiMode && <Badge tone="warning">{t('common.demoBadge')}</Badge>}
         <h1 style={{ marginBlockStart: 'var(--space-2)' }}>{t('auth.register')}</h1>
-        <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', margin: 0 }}>
-          {t('auth.demoNotice')}
-        </p>
+        {!isApiMode && (
+          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', margin: 0 }}>
+            {t('auth.demoNotice')}
+          </p>
+        )}
 
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
           <Input label={t('auth.fullName')} error={errors.name?.message} {...register('name')} />

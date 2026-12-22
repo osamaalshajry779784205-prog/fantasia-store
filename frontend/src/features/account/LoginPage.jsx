@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
 import { useToastStore } from '../../store/toastStore';
+import { apiClient, isApiMode } from '../../api/client';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -17,6 +18,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const demoLoginByEmail = useAuthStore((s) => s.demoLoginByEmail);
+  const demoLogin = useAuthStore((s) => s.demoLogin);
+  const cartItems = useCartStore((s) => s.items);
   const mergeOnLogin = useCartStore((s) => s.mergeOnLogin);
   const pushToast = useToastStore((s) => s.push);
   const [formError, setFormError] = useState('');
@@ -33,8 +36,24 @@ export default function LoginPage() {
     formState: { errors },
   } = useForm({ resolver: zodResolver(schema) });
 
-  function onSubmit(values) {
+  async function onSubmit(values) {
     setFormError('');
+    if (isApiMode) {
+      try {
+        const res = await apiClient.login(values);
+        demoLogin(res.user);
+        if (cartItems.length > 0) {
+          await apiClient.mergeCart(cartItems.map((i) => ({ sku: i.sku, quantity: i.quantity })));
+        }
+        pushToast({ type: 'success', message: t('auth.mergedCartToast') });
+        const dest = location.state?.from || (res.user.role === 'admin' ? '/admin' : '/account');
+        navigate(dest, { replace: true });
+      } catch (err) {
+        setFormError(err.status === 401 ? t('auth.invalidCredentials') : err.message);
+      }
+      return;
+    }
+
     const user = demoLoginByEmail(values.email);
     if (!user) {
       setFormError(t('auth.invalidCredentials'));
@@ -63,7 +82,7 @@ export default function LoginPage() {
               variant="secondary"
               onClick={() => {
                 setValue('email', 'noura@demo.test');
-                setValue('password', 'demo123');
+                setValue('password', 'CustomerDemo123!');
               }}
             >
               {t('auth.fillCustomer')}
@@ -73,7 +92,7 @@ export default function LoginPage() {
               variant="secondary"
               onClick={() => {
                 setValue('email', 'admin@demo.test');
-                setValue('password', 'demo123');
+                setValue('password', 'AdminDemo123!');
               }}
             >
               {t('auth.fillAdmin')}

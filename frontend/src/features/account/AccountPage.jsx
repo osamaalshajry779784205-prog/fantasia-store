@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getLanguage } from '../../config/store';
 import { formatMoney } from '../../lib/money';
+import { apiClient, isApiMode } from '../../api/client';
 import { usePreferencesStore } from '../../store/preferencesStore';
 import { useAuthStore } from '../../store/authStore';
 import { useOrderStore } from '../../store/orderStore';
@@ -16,6 +18,7 @@ import styles from './Account.module.css';
 export default function AccountPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState('orders');
 
   const currency = usePreferencesStore((s) => s.currency);
@@ -37,13 +40,73 @@ export default function AccountPage() {
   const lang = i18n.language === 'en' ? 'en' : 'ar';
   const locale = getLanguage(lang).locale;
 
-  const myOrders = orders.filter((o) => o.userId === user?.id);
-  const myAddresses = addresses.filter((a) => a.userId === user?.id);
+  const { data: apiOrdersData } = useQuery({
+    queryKey: ['account-orders', user?.id],
+    queryFn: () => apiClient.myOrders(),
+    enabled: isApiMode && Boolean(user),
+  });
 
-  function handleLogout() {
+  const { data: apiAddressesData } = useQuery({
+    queryKey: ['account-addresses', user?.id],
+    queryFn: () => apiClient.listAddresses(),
+    enabled: isApiMode && Boolean(user),
+  });
+
+  const rawOrders = apiOrdersData?.orders ?? apiOrdersData?.data ?? apiOrdersData;
+  const rawAddresses = apiAddressesData?.addresses ?? apiAddressesData?.data ?? apiAddressesData;
+
+  const myOrders = isApiMode
+    ? (Array.isArray(rawOrders) ? rawOrders : []).map((o) => ({
+        id: o.order_number ?? o.orderNumber ?? o.id,
+        status: o.status,
+        createdAt: o.createdAt ?? o.created_at?.slice(0, 10) ?? '',
+        totalMinor: o.total_minor ?? o.totalMinor ?? 0,
+        items: (o.items ?? []).map((it) => ({
+          productId: it.product_id ?? it.productId,
+          sku: it.sku,
+          quantity: it.quantity,
+        })),
+      }))
+    : orders.filter((o) => o.userId === user?.id);
+
+  const myAddresses = isApiMode
+    ? (Array.isArray(rawAddresses) ? rawAddresses : [])
+    : addresses.filter((a) => a.userId === user?.id);
+
+  async function handleLogout() {
     if (user?.id) saveForUser(user.id);
+    if (isApiMode) {
+      await apiClient.logout().catch(() => {});
+    }
     logout();
     navigate('/');
+  }
+
+  async function handleAddAddress(e) {
+    e.preventDefault();
+    if (!newAddr.city.trim()) return;
+    const payload = {
+      ...newAddr,
+      full_name: user?.name ?? '',
+      fullName: user?.name ?? '',
+      phone: user?.phone ?? '',
+    };
+    if (isApiMode) {
+      await apiClient.createAddress(payload);
+      queryClient.invalidateQueries({ queryKey: ['account-addresses'] });
+    } else {
+      addAddress(payload);
+    }
+    setNewAddr({ label: '', city: '', district: '', street: '' });
+  }
+
+  async function handleDeleteAddress(id) {
+    if (isApiMode) {
+      await apiClient.deleteAddress(id);
+      queryClient.invalidateQueries({ queryKey: ['account-addresses'] });
+    } else {
+      removeAddress(id);
+    }
   }
 
   function handleReorder(order) {
@@ -97,7 +160,7 @@ export default function AccountPage() {
 
       {tab === 'profile' && (
         <div className={styles.card}>
-          <Badge tone="warning">{t('common.demoBadge')}</Badge>
+          {!isApiMode && <Badge tone="warning">{t('common.demoBadge')}</Badge>}
           <p style={{ marginBlockStart: 'var(--space-3)' }}><strong>{t('auth.fullName')}:</strong> {user?.name}</p>
           <p><strong>{t('auth.email')}:</strong> {user?.email}</p>
           <p style={{ margin: 0 }}><strong>{t('auth.phone')}:</strong> {user?.phone || '—'}</p>
@@ -113,26 +176,14 @@ export default function AccountPage() {
                 <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)', marginBlock: 'var(--space-2)' }}>
                   {addr.city}, {addr.district}, {addr.street}
                 </p>
-                <Button variant="ghost" size="sm" onClick={() => removeAddress(addr.id)}>
+                <Button variant="ghost" size="sm" onClick={() => handleDeleteAddress(addr.id)}>
                   {t('account.delete')}
                 </Button>
               </div>
             ))}
           </div>
 
-          <form
-            className={styles.card}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!newAddr.city.trim()) return;
-              addAddress({
-                ...newAddr,
-                fullName: user?.name ?? '',
-                phone: user?.phone ?? '',
-              });
-              setNewAddr({ label: '', city: '', district: '', street: '' });
-            }}
-          >
+          <form className={styles.card} onSubmit={handleAddAddress}>
             <h2>{t('account.addAddress')}</h2>
             <div className={styles.form}>
               <Input label={t('account.addressLabel')} value={newAddr.label} onChange={(e) => setNewAddr({ ...newAddr, label: e.target.value })} required />

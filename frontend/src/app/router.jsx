@@ -40,6 +40,7 @@ export const routeConfig = [
       { path: 'offers', element: <CatalogPage presetTag="offer" /> },
       { path: 'gifts', element: <CatalogPage presetCategory="gifts" /> },
       { path: 'quiz', element: <ScentQuizPage /> },
+      { path: 'quiz/scent', element: <ScentQuizPage /> },
       { path: 'shade-helper', element: <ShadeHelperPage /> },
       { path: 'pages/:slug', element: <InfoPage /> },
       // Phase 3 routes
